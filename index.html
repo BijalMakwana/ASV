@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Treatment Strategies — Bijal Makwana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1420;
+    --panel:#141B2C;
+    --panel-2:#182036;
+    --line:#2A3550;
+    --line-soft:#212A42;
+    --text:#ECEFF6;
+    --muted:#8B95AC;
+    --muted-2:#5E6883;
+    --gold:#D9A441;
+    --gold-dim:#8A6B2E;
+    --low:#4CAF7D;
+    --medium:#E3C567;
+    --high:#E08B3D;
+    --critical:#D1523F;
+    --radius:10px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation:none !important; transition:none !important;} }
+
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em; margin:0; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  a{ color:inherit; }
+  ::selection{ background:var(--gold); color:#1a1300; }
+
+  /* ---------- Layout shell ---------- */
+  .shell{ display:grid; grid-template-columns:260px 1fr; max-width:1440px; margin:0 auto; }
+  .sidenav{
+    position:sticky; top:0; align-self:start; height:100vh;
+    border-right:1px solid var(--line-soft);
+    padding:32px 20px 32px 32px;
+    overflow-y:auto;
+  }
+  .side-brand{ display:block; margin-bottom:36px; }
+  .side-brand .eyebrow{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.12em; color:var(--gold); text-transform:uppercase; margin-bottom:6px;}
+  .side-brand strong{ font-family:'Fraunces',serif; font-size:19px; font-weight:600; display:block; line-height:1.25;}
+
+  .side-list{ list-style:none; margin:0; padding:0; }
+  .side-list li{ margin:0; }
+  .side-list a{
+    display:flex; gap:10px; align-items:baseline;
+    text-decoration:none; color:var(--muted);
+    padding:7px 10px; margin:0 -10px; border-radius:7px;
+    font-size:13.5px;
+    transition:color .15s ease, background .15s ease;
+  }
+  .side-list a:hover{ color:var(--text); background:var(--panel-2); }
+  .side-list a.active{ color:var(--text); background:var(--panel-2); }
+  .side-list .idx{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold-dim); min-width:18px; }
+  .side-list a.active .idx{ color:var(--gold); }
+
+  .side-foot{ margin-top:28px; padding-top:20px; border-top:1px solid var(--line-soft); font-size:12px; color:var(--muted-2); line-height:1.7;}
+
+  .main{ min-width:0; }
+  .content{ max-width:var(--maxw); margin:0 auto; padding:0 56px 120px; }
+
+  /* mobile top bar */
+  .topbar{ display:none; }
+
+  @media (max-width: 920px){
+    .shell{ grid-template-columns:1fr; }
+    .sidenav{ display:none; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:50;
+      background:rgba(14,20,32,.92); backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--line-soft);
+      padding:14px 20px;
+    }
+    .topbar strong{ font-family:'Fraunces',serif; font-size:16px; }
+    .topbar button{
+      background:none; border:1px solid var(--line); color:var(--text);
+      border-radius:7px; padding:7px 12px; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    }
+    .mobile-nav{
+      display:none; position:fixed; inset:0; z-index:60; background:var(--ink);
+      padding:24px; overflow-y:auto;
+    }
+    .mobile-nav.open{ display:block; }
+    .mobile-nav .side-list a{ font-size:15px; padding:10px; }
+    .content{ padding:0 20px 90px; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:88px 0 64px; border-bottom:1px solid var(--line-soft); }
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:18px; display:flex; gap:10px; align-items:center;
+  }
+  .hero .eyebrow::before{ content:""; width:26px; height:1px; background:var(--gold); display:inline-block; }
+  .hero h1{ font-size:clamp(2.4rem, 5vw, 4rem); line-height:1.04; max-width:14ch; }
+  .hero .lede{ margin-top:22px; max-width:56ch; color:var(--muted); font-size:1.08rem; }
+  .hero .meta-row{ display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:34px; }
+  .meta-item{ font-size:13px; color:var(--muted-2); }
+  .meta-item b{ color:var(--text); font-weight:500; display:block; font-size:13.5px; margin-bottom:2px;}
+
+  .hero-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center; }
+  @media (max-width:920px){ .hero-grid{ grid-template-columns:1fr; gap:40px; } }
+
+  /* Signature risk-matrix scatter */
+  .matrix-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 22px 18px;
+  }
+  .matrix-card .cap{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted-2); margin-top:14px; text-align:center; }
+
+  /* ---------- Section framework ---------- */
+  section.block{ padding:72px 0; border-bottom:1px solid var(--line-soft); }
+  section.block:last-of-type{ border-bottom:none; }
+  .kicker{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .kicker .num{ font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:13px; }
+  .kicker .rule{ height:1px; flex:1; background:var(--line); }
+  h2.h{ font-size:clamp(1.5rem,3vw,2.1rem); margin-bottom:20px; }
+  .lead-p{ color:var(--muted); max-width:74ch; font-size:1rem; }
+  p{ margin:0 0 16px; }
+  .prose p{ color:var(--muted); max-width:74ch; }
+  .prose strong{ color:var(--text); font-weight:600; }
+
+  /* ---------- Cards / grids ---------- */
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .grid-2{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  @media (max-width:760px){ .grid-3{ grid-template-columns:1fr; } .grid-2{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 22px;
+  }
+  .card .tag{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold); letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; display:block;}
+  .card h3{ font-size:17px; margin-bottom:8px; font-weight:600; }
+  .card p{ color:var(--muted); font-size:14px; margin-bottom:0; }
+
+  /* CO mapping strip */
+  .co-strip{
+    display:flex; gap:14px; align-items:center; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px 20px; margin-top:26px; font-size:14px; color:var(--muted);
+  }
+  .co-strip b{ color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:13px;}
+
+  /* Data table */
+  .table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); }
+  table.data{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:640px; }
+  table.data th{
+    background:var(--panel-2); color:var(--text); text-align:left; font-weight:600;
+    padding:12px 14px; font-size:12.5px; border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace; letter-spacing:.02em;
+  }
+  table.data td{ padding:12px 14px; border-bottom:1px solid var(--line-soft); color:var(--muted); vertical-align:top; }
+  table.data tr:last-child td{ border-bottom:none; }
+  table.data tr:nth-child(even) td{ background:rgba(255,255,255,0.015); }
+  .badge{ display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-family:'IBM Plex Mono',monospace; font-weight:600; }
+  .badge.low{ background:rgba(76,175,125,.18); color:var(--low); }
+  .badge.medium{ background:rgba(227,197,103,.18); color:var(--medium); }
+  .badge.high{ background:rgba(224,139,61,.18); color:var(--high); }
+  .badge.critical{ background:rgba(209,82,63,.18); color:var(--critical); }
+
+  /* Flow / stepper */
+  .flow-steps{ position:relative; margin-top:8px; }
+  .flow-steps::before{
+    content:""; position:absolute; left:19px; top:6px; bottom:6px; width:1px; background:var(--line);
+  }
+  .flow-step{ position:relative; padding:0 0 30px 56px; }
+  .flow-step:last-child{ padding-bottom:0; }
+  .flow-step .fnum{
+    position:absolute; left:0; top:0; width:40px; height:40px; border-radius:50%;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;
+  }
+  .flow-step h4{ font-family:'Inter',sans-serif; font-size:15px; font-weight:600; margin:6px 0 4px; color:var(--text); }
+  .flow-step p{ font-size:13.5px; margin:0; color:var(--muted); }
+
+  /* Architecture diagram wrap */
+  .diagram-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:26px; overflow-x:auto; }
+
+  /* Screenshots / figures */
+  figure{ margin:0; }
+  .shot{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+  .shot img{ width:100%; display:block; border-radius:6px; border:1px solid var(--line-soft); }
+  .shot figcaption{ margin-top:12px; font-size:13px; color:var(--muted-2); }
+  .shot figcaption b{ color:var(--muted); font-weight:600; }
+
+  .demo-steps{ list-style:none; margin:0 0 34px; padding:0; counter-reset:step; }
+  .demo-steps li{ position:relative; padding-left:38px; margin-bottom:14px; color:var(--muted); font-size:14.5px; counter-increment:step; }
+  .demo-steps li::before{
+    content:counter(step); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:6px;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--gold); font-family:'IBM Plex Mono',monospace;
+    font-size:12px; display:flex; align-items:center; justify-content:center;
+  }
+  .demo-steps b{ color:var(--text); }
+
+  /* Buttons / links */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    background:var(--gold); color:#1a1300; font-weight:600; font-size:13.5px;
+    padding:11px 18px; border-radius:8px; font-family:'IBM Plex Mono',monospace;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn.secondary{ background:none; border:1px solid var(--line); color:var(--text); }
+
+  /* Video */
+  .video-frame{
+    position:relative; width:100%; aspect-ratio:16/9; border-radius:var(--radius);
+    border:1px solid var(--line); background:var(--panel);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .video-frame iframe{ width:100%; height:100%; border:0; position:absolute; inset:0; }
+  .video-placeholder{ text-align:center; padding:32px; color:var(--muted-2); }
+  .video-placeholder .play{
+    width:56px; height:56px; border-radius:50%; border:1px solid var(--line); margin:0 auto 16px;
+    display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;
+  }
+  .video-note{ font-size:12.5px; color:var(--muted-2); margin-top:14px; font-family:'IBM Plex Mono',monospace; }
+
+  /* SDG */
+  .sdg-hero{ display:flex; gap:22px; align-items:center; margin-bottom:26px; flex-wrap:wrap; }
+  .sdg-badge{
+    width:96px; height:96px; border-radius:12px; background:#0B1A33; border:2px solid #E5243B;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .sdg-badge .n{ font-family:'Fraunces',serif; font-size:32px; font-weight:700; color:#fff; line-height:1; }
+  .sdg-badge .l{ font-family:'IBM Plex Mono',monospace; font-size:9px; color:#fff; letter-spacing:.05em; margin-top:2px; }
+  .sdg-title h3{ font-size:19px; margin-bottom:4px; }
+  .sdg-title p{ margin:0; color:var(--muted); font-size:14px; }
+
+  /* Outcomes / conclusion */
+  .outcome-list{ list-style:none; margin:0; padding:0; }
+  .outcome-list li{ display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line-soft); }
+  .outcome-list li:last-child{ border-bottom:none; }
+  .outcome-list .ok{ color:var(--gold); font-family:'IBM Plex Mono',monospace; font-size:13px; flex-shrink:0; padding-top:2px;}
+  .outcome-list p{ margin:0; color:var(--muted); font-size:14.5px; }
+
+  .callout{
+    background:linear-gradient(135deg, rgba(217,164,65,.08), rgba(217,164,65,0));
+    border:1px solid var(--gold-dim); border-radius:var(--radius); padding:26px 28px; margin-top:8px;
+  }
+  .callout p{ color:var(--text); font-size:16px; margin:0; max-width:66ch; font-family:'Fraunces',serif; font-weight:400; line-height:1.5;}
+
+  .ref-list{ list-style:none; margin:0; padding:0; counter-reset:ref; }
+  .ref-list li{ position:relative; padding-left:34px; margin-bottom:14px; color:var(--muted); font-size:14px; counter-increment:ref; }
+  .ref-list li::before{ content:"["counter(ref)"]"; position:absolute; left:0; top:0; color:var(--gold-dim); font-family:'IBM Plex Mono',monospace; font-size:12.5px; }
+
+  footer.page-foot{ padding:48px 0 20px; color:var(--muted-2); font-size:12.5px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <strong>Risk Treatment Strategies</strong>
+  <button id="menuBtn" aria-label="Open navigation">MENU</button>
+</div>
+
+<div class="mobile-nav" id="mobileNav">
+  <button id="closeMenuBtn" style="background:none;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:24px;">CLOSE</button>
+  <ul class="side-list" id="mobileList"></ul>
+</div>
+
+<div class="shell">
+  <nav class="sidenav">
+    <a href="#top" class="side-brand">
+      <span class="eyebrow">Cyber Security Essentials</span>
+      <strong>Risk Treatment<br>Strategies</strong>
+    </a>
+    <ul class="side-list" id="sideList">
+      <li><a href="#overview"><span class="idx">00</span>Overview</a></li>
+      <li><a href="#problem"><span class="idx">01</span>Problem Statement</a></li>
+      <li><a href="#objectives"><span class="idx">02</span>Objectives</a></li>
+      <li><a href="#background"><span class="idx">03</span>Background &amp; Literature</a></li>
+      <li><a href="#threats"><span class="idx">04</span>Threats &amp; Vulnerabilities</a></li>
+      <li><a href="#solution"><span class="idx">05</span>Proposed Solution</a></li>
+      <li><a href="#architecture"><span class="idx">06</span>Architecture</a></li>
+      <li><a href="#flowchart"><span class="idx">07</span>Process Flow</a></li>
+      <li><a href="#tools"><span class="idx">08</span>Tools Used</a></li>
+      <li><a href="#demo"><span class="idx">09</span>Demonstration</a></li>
+      <li><a href="#screenshots"><span class="idx">10</span>Screenshots</a></li>
+      <li><a href="#video"><span class="idx">11</span>Explainer Video</a></li>
+      <li><a href="#application"><span class="idx">12</span>Real-Time Application</a></li>
+      <li><a href="#sdg"><span class="idx">13</span>SDG Mapping</a></li>
+      <li><a href="#outcomes"><span class="idx">14</span>Learning Outcomes</a></li>
+      <li><a href="#conclusion"><span class="idx">15</span>Conclusion</a></li>
+      <li><a href="#references"><span class="idx">16</span>References</a></li>
+    </ul>
+    <div class="side-foot">
+      Bijal Makwana<br>
+      PRN 23UF17783CS029<br>
+      CSCOR2PE301.1 · V Semester<br>
+      Mapped CO5 · SDG 16
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="content" id="top">
+
+      <section class="hero" id="overview">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">Portfolio Case File — CO5</div>
+            <h1>Deciding what<br>to do about<br>cyber risk.</h1>
+            <p class="lede">A working framework for evaluating enterprise cyber risks and choosing
+            the right treatment — Avoid, Mitigate, Transfer, or Accept — backed by a live,
+            formula-driven Excel risk matrix.</p>
+            <div class="meta-row">
+              <div class="meta-item"><b>Student</b>Bijal Makwana</div>
+              <div class="meta-item"><b>PRN</b>23UF17783CS029</div>
+              <div class="meta-item"><b>Subject</b>Cyber Security Essentials</div>
+              <div class="meta-item"><b>Course Outcome</b>CO5 — Evaluate (L5)</div>
+              <div class="meta-item"><b>SDG Mapping</b>SDG 16</div>
+            </div>
+          </div>
+
+          <div class="matrix-card">
+            <svg viewBox="0 0 384 364" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Risk matrix scatter plot of the seven logged risks">
+<rect x="56" y="14" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="118" y="14" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="180" y="14" width="62" height="62" fill="#E08B3D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="242" y="14" width="62" height="62" fill="#D1523F" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="304" y="14" width="62" height="62" fill="#D1523F" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="56" y="76" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="118" y="76" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="180" y="76" width="62" height="62" fill="#E08B3D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="242" y="76" width="62" height="62" fill="#E08B3D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="304" y="76" width="62" height="62" fill="#D1523F" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="56" y="138" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="118" y="138" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="180" y="138" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="242" y="138" width="62" height="62" fill="#E08B3D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="304" y="138" width="62" height="62" fill="#E08B3D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="56" y="200" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="118" y="200" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="180" y="200" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="242" y="200" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="304" y="200" width="62" height="62" fill="#E3C567" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="56" y="262" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="118" y="262" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="180" y="262" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="242" y="262" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<rect x="304" y="262" width="62" height="62" fill="#4CAF7D" fill-opacity="0.16" stroke="#2A3550" stroke-width="1"/>
+<text x="87.0" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">1</text>
+<text x="149.0" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">2</text>
+<text x="211.0" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">3</text>
+<text x="273.0" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">4</text>
+<text x="335.0" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">5</text>
+<text x="211.0" y="362" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E6883" letter-spacing="1.5">IMPACT &#8594;</text>
+<text x="44" y="49.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">5</text>
+<text x="44" y="111.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">4</text>
+<text x="44" y="173.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">3</text>
+<text x="44" y="235.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">2</text>
+<text x="44" y="297.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">1</text>
+<text x="16" y="169.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E6883" letter-spacing="1.5" transform="rotate(-90 16 169.0)">LIKELIHOOD &#8594;</text>
+<circle cx="273.0" cy="107.0" r="12" fill="#E08B3D" stroke="#0E1420" stroke-width="2"/>
+<text x="273.0" y="111.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">01</text>
+<circle cx="335.0" cy="107.0" r="12" fill="#D1523F" stroke="#0E1420" stroke-width="2"/>
+<text x="335.0" y="111.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">02</text>
+<circle cx="273.0" cy="169.0" r="12" fill="#E08B3D" stroke="#0E1420" stroke-width="2"/>
+<text x="273.0" y="173.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">03</text>
+<circle cx="335.0" cy="231.0" r="12" fill="#E3C567" stroke="#0E1420" stroke-width="2"/>
+<text x="335.0" y="235.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">04</text>
+<circle cx="211.0" cy="231.0" r="12" fill="#E3C567" stroke="#0E1420" stroke-width="2"/>
+<text x="211.0" y="235.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">05</text>
+<circle cx="149.0" cy="169.0" r="12" fill="#E3C567" stroke="#0E1420" stroke-width="2"/>
+<text x="149.0" y="173.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">06</text>
+<circle cx="149.0" cy="231.0" r="12" fill="#4CAF7D" stroke="#0E1420" stroke-width="2"/>
+<text x="149.0" y="235.0" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#0E1420">07</text>
+</svg>
+            <div class="cap">Live scatter of the 7 risks logged in the demonstration workbook →</div>
+          </div>
+        </div>
+      </section>
+
+      
+<section class="block" id="problem">
+  <div class="kicker"><span class="num">01</span><div class="rule"></div></div>
+  <h2 class="h">Real-Time Problem Statement</h2>
+  <div class="prose">
+    <p><strong>Scenario:</strong> A growing enterprise identifies multiple cyber risks across its
+    IT infrastructure &mdash; unpatched servers, weak vendor access, cloud misconfigurations, and
+    internal process gaps. Management now has to decide how to respond to each one.</p>
+    <p><strong>The core problem</strong> isn't finding risk &mdash; scanners and audits do that well
+    enough. It's deciding what to do once a risk is found: which ones to eliminate outright, which
+    to reduce with controls, which to insure or contract away, and which are small enough to simply
+    accept. Without a repeatable method for making that call, organizations either overspend on
+    low-priority issues or leave critical ones unaddressed.</p>
+  </div>
+  <div class="co-strip"><b>Mapped Course Outcome —</b>&nbsp; CO5: Evaluate security architectures
+  and risk management strategies for protecting organizational assets &nbsp;(Bloom&rsquo;s Level L5 &mdash; Evaluate)</div>
+</section>
+
+<section class="block" id="objectives">
+  <div class="kicker"><span class="num">02</span><div class="rule"></div></div>
+  <h2 class="h">Objectives</h2>
+  <div class="grid-3">
+    <div class="card">
+      <span class="tag">Objective 01</span>
+      <h3>Identify &amp; prioritize</h3>
+      <p>Identify and prioritize enterprise cyber risks using a structured risk matrix
+      (Likelihood &times; Impact).</p>
+    </div>
+    <div class="card">
+      <span class="tag">Objective 02</span>
+      <h3>Evaluate treatment</h3>
+      <p>Evaluate and recommend the most suitable treatment strategy for each risk category.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Objective 03</span>
+      <h3>Build a reusable model</h3>
+      <p>Design a repeatable, Excel-based decision framework management can reuse in every
+      future risk review cycle.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="background">
+  <div class="kicker"><span class="num">03</span><div class="rule"></div></div>
+  <h2 class="h">Background &amp; Literature Study</h2>
+  <div class="prose">
+    <p>Risk treatment is the fourth step in every major information-security risk framework, arriving
+    only after risks have been identified and assessed. <strong>ISO/IEC 27005</strong> and
+    <strong>ISO 31000</strong> define it as the process of selecting and implementing measures to
+    modify risk, while <strong>NIST SP 800-30</strong> frames the same step inside its broader Risk
+    Management Framework for federal and enterprise systems alike. Across these standards, the same
+    four responses recur: avoid, mitigate, transfer, and accept.</p>
+    <p>More recent practice has layered quantitative rigor on top of these qualitative categories.
+    The <strong>FAIR model</strong> (Factor Analysis of Information Risk) expresses risk in monetary
+    terms so boards can compare treatment costs against expected loss, and the
+    <strong>OWASP Risk Rating Methodology</strong> offers a lightweight scoring approach that many
+    teams &mdash; including this project &mdash; adapt into spreadsheet-based matrices when a full
+    GRC platform isn't available or necessary. The literature is consistent on one point: a
+    documented, revisitable treatment decision is what regulators and auditors look for, not just a
+    list of identified risks.</p>
+  </div>
+</section>
+
+<section class="block" id="threats">
+  <div class="kicker"><span class="num">04</span><div class="rule"></div></div>
+  <h2 class="h">Threat &amp; Vulnerability Analysis</h2>
+  <p class="lead-p">Five representative threat/vulnerability pairs from the scenario, each mapped to
+  the enterprise asset it endangers. These same rows seed the Risk Register used in the practical
+  demonstration.</p>
+  <div class="table-wrap" style="margin-top:20px;">
+    <table class="data">
+      <thead><tr><th>Threat</th><th>Vulnerability</th><th>Resulting Risk</th><th>Affected Asset</th></tr></thead>
+      <tbody>
+        <tr><td>Phishing / social engineering</td><td>Untrained employees</td><td>Credential theft, unauthorized access</td><td>Email systems, user accounts</td></tr>
+        <tr><td>Unpatched software</td><td>Missing security updates</td><td>Exploitation, ransomware</td><td>Servers, endpoints</td></tr>
+        <tr><td>Weak vendor access controls</td><td>Excessive third-party privileges</td><td>Data leakage, supply-chain attack</td><td>Vendor portals, shared data</td></tr>
+        <tr><td>Misconfigured cloud storage</td><td>Publicly exposed buckets</td><td>Sensitive data exposure</td><td>Customer &amp; financial data</td></tr>
+        <tr><td>Insider mismanagement</td><td>Lack of periodic access reviews</td><td>Data misuse, internal fraud</td><td>HR &amp; financial records</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="solution">
+  <div class="kicker"><span class="num">05</span><div class="rule"></div></div>
+  <h2 class="h">Proposed Security Solution</h2>
+  <div class="prose">
+    <p>The proposed solution is a <strong>repeatable risk-treatment framework</strong> built around a
+    live Excel workbook rather than a one-off report. It gives management the same four things every
+    time a new risk surfaces:</p>
+  </div>
+  <div class="grid-2">
+    <div class="card"><span class="tag">Component</span><h3>Risk Register</h3><p>A living log of every identified risk, its owner, and current treatment status.</p></div>
+    <div class="card"><span class="tag">Component</span><h3>Likelihood &times; Impact Scoring</h3><p>A consistent 1&ndash;5 scale for both dimensions, multiplied into a single risk score.</p></div>
+    <div class="card"><span class="tag">Component</span><h3>Decision Engine</h3><p>Formula-driven rules that map every score band straight to a treatment strategy.</p></div>
+    <div class="card"><span class="tag">Component</span><h3>Dashboard</h3><p>Auto-updating counts and charts so leadership can see risk posture at a glance.</p></div>
+  </div>
+  <div class="prose" style="margin-top:20px;">
+    <p>Because every output is a formula, not a typed-in result, the framework updates itself the
+    moment new likelihood or impact scores are entered &mdash; this is what makes it reusable for
+    future risk-review cycles rather than a single static snapshot.</p>
+  </div>
+</section>
+
+<section class="block" id="architecture">
+  <div class="kicker"><span class="num">06</span><div class="rule"></div></div>
+  <h2 class="h">Security Architecture Diagram</h2>
+  <p class="lead-p">The framework runs as a closed loop: monitoring results continually re-enter risk
+  identification, so the treatment plan stays current as the threat landscape shifts.</p>
+  <div class="diagram-card" style="margin-top:20px;">
+    <svg viewBox="0 0 1064 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Risk treatment architecture diagram">
+<rect x="20" y="40" width="168" height="92" rx="10" fill="#182036" stroke="#D9A441" stroke-width="1.6"/>
+<text x="104.0" y="77.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Risk</text>
+<text x="104.0" y="95.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Identification</text>
+<line x1="188" y1="86.0" x2="226" y2="86.0" stroke="#5E6883" stroke-width="1.6"/>
+<polygon points="226,81.0 234,86.0 226,91.0" fill="#5E6883"/>
+<rect x="234" y="40" width="168" height="92" rx="10" fill="#182036" stroke="#C98F3A" stroke-width="1.6"/>
+<text x="318.0" y="77.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Risk Assessment</text>
+<text x="318.0" y="95.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">(Excel Risk Matrix)</text>
+<line x1="402" y1="86.0" x2="440" y2="86.0" stroke="#5E6883" stroke-width="1.6"/>
+<polygon points="440,81.0 448,86.0 440,91.0" fill="#5E6883"/>
+<rect x="448" y="40" width="168" height="92" rx="10" fill="#182036" stroke="#B87D33" stroke-width="1.6"/>
+<text x="532.0" y="77.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Treatment Decision</text>
+<text x="532.0" y="95.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Engine</text>
+<line x1="616" y1="86.0" x2="654" y2="86.0" stroke="#5E6883" stroke-width="1.6"/>
+<polygon points="654,81.0 662,86.0 654,91.0" fill="#5E6883"/>
+<rect x="662" y="40" width="168" height="92" rx="10" fill="#182036" stroke="#A76C2C" stroke-width="1.6"/>
+<text x="746.0" y="77.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Control</text>
+<text x="746.0" y="95.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Implementation</text>
+<line x1="830" y1="86.0" x2="868" y2="86.0" stroke="#5E6883" stroke-width="1.6"/>
+<polygon points="868,81.0 876,86.0 868,91.0" fill="#5E6883"/>
+<rect x="876" y="40" width="168" height="92" rx="10" fill="#182036" stroke="#D9A441" stroke-width="1.6"/>
+<text x="960.0" y="77.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">Monitoring</text>
+<text x="960.0" y="95.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#ECEFF6">& Review</text>
+<path d="M 960.0 132 C 960.0 178, 104.0 178, 104.0 132" fill="none" stroke="#8B95AC" stroke-width="1.4" stroke-dasharray="5,5"/>
+<polygon points="98.0,146 104.0,134 110.0,146" fill="#8B95AC"/>
+<text x="532.0" y="194" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8B95AC">continuous feedback loop — new findings re-enter risk identification</text>
+</svg>
+  </div>
+</section>
+
+<section class="block" id="flowchart">
+  <div class="kicker"><span class="num">07</span><div class="rule"></div></div>
+  <h2 class="h">Risk Treatment Process Flowchart</h2>
+  <div class="flow-steps">
+    <div class="flow-step"><div class="fnum">1</div><h4>Identify the risk</h4><p>Log the risk in the Risk Register with its description, asset, and owner.</p></div>
+    <div class="flow-step"><div class="fnum">2</div><h4>Assess likelihood &amp; impact</h4><p>Score both dimensions from 1 (rare / negligible) to 5 (near-certain / severe).</p></div>
+    <div class="flow-step"><div class="fnum">3</div><h4>Plot on the risk matrix</h4><p>Risk Score = Likelihood &times; Impact, placing the risk in one of four bands.</p></div>
+    <div class="flow-step"><div class="fnum">4</div><h4>Critical (20&ndash;25) / High (12&ndash;19)</h4><p>Avoid or mitigate urgently (Critical); mitigate with controls (High).</p></div>
+    <div class="flow-step"><div class="fnum">5</div><h4>Medium (6&ndash;11) / Low (1&ndash;5)</h4><p>Transfer the risk contractually or via insurance (Medium); accept within risk appetite (Low).</p></div>
+    <div class="flow-step"><div class="fnum">6</div><h4>Document the decision</h4><p>Record the chosen treatment, responsible owner, and target closure date.</p></div>
+    <div class="flow-step"><div class="fnum">7</div><h4>Implement &amp; monitor</h4><p>Apply controls and review the plan on a fixed cadence, feeding results back to step 1.</p></div>
+  </div>
+</section>
+
+<section class="block" id="tools">
+  <div class="kicker"><span class="num">08</span><div class="rule"></div></div>
+  <h2 class="h">Tools Used</h2>
+  <div class="grid-2">
+    <div class="card">
+      <span class="tag">Primary tool</span>
+      <h3>Microsoft Excel</h3>
+      <p>Hosts the Risk Register, scoring formulas, decision-rule logic, and the live dashboard
+      with charts &mdash; all recalculating automatically as inputs change.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Primary tool</span>
+      <h3>5&times;5 Risk Matrix</h3>
+      <p>A Likelihood &times; Impact heat map that auto-counts how many logged risks fall into each
+      of the 25 cells, color-coded from green (Low) to red (Critical).</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="demo">
+  <div class="kicker"><span class="num">09</span><div class="rule"></div></div>
+  <h2 class="h">Practical Demonstration</h2>
+  <p class="lead-p">Built and demonstrated in Microsoft Excel. The workbook below is the actual
+  file used for this project &mdash; download it to see every formula live.</p>
+
+  <ol class="demo-steps" style="margin-top:24px;">
+    <li><b>Log each risk</b> &mdash; description, affected asset, threat, vulnerability, and owner recorded in the Risk Register.</li>
+    <li><b>Score Likelihood and Impact</b> &mdash; each on a 1&ndash;5 scale, entered as the only manual inputs (shown in blue).</li>
+    <li><b>Auto-calculate the Risk Score</b> &mdash; <code class="mono">=Likelihood &times; Impact</code>, with conditional-formatting colour scale from green to red.</li>
+    <li><b>Classify &amp; recommend automatically</b> &mdash; nested <code class="mono">IF()</code> formulas turn the score into a Risk Level and then a Treatment Strategy, with zero manual judgement calls.</li>
+    <li><b>Read the live dashboard</b> &mdash; COUNTIF-driven summary tables and charts total the risks by level and by strategy the instant the register changes.</li>
+  </ol>
+
+  <div class="grid-2" style="margin-bottom:28px;">
+    <a class="btn" href="assets/Risk_Treatment_Dashboard.xlsx" download>&#8681;&nbsp; Download the workbook (.xlsx)</a>
+  </div>
+
+  <figure class="shot">
+    <img src="assets/risk-register.jpg" alt="Excel Risk Register showing seven logged risks with likelihood, impact, auto-calculated risk score, level, and treatment strategy">
+    <figcaption><b>Risk Register.</b> Likelihood and Impact are the only manual inputs (blue); Risk Score, Risk Level, and Treatment Strategy are all live formulas.</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="screenshots">
+  <div class="kicker"><span class="num">10</span><div class="rule"></div></div>
+  <h2 class="h">Images &amp; Screenshots</h2>
+  <p class="lead-p">Visual evidence of the working workbook &mdash; the 5&times;5 heat map and the
+  auto-updating dashboard referenced throughout this page.</p>
+  <div class="grid-2" style="margin-top:22px; align-items:start;">
+    <figure class="shot">
+      <img src="assets/risk-matrix.jpg" alt="5 by 5 risk matrix heat map counting risks by likelihood and impact">
+      <figcaption><b>5&times;5 Risk Matrix.</b> <code class="mono">COUNTIFS()</code> tallies how many risks fall into each Likelihood/Impact cell; fill colour marks the Low&ndash;Critical band.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/dashboard.jpg" alt="Dashboard summary tables and bar charts showing risk counts by level and treatment strategy">
+      <figcaption><b>Dashboard.</b> Risks by Level and by Treatment Strategy, both driven entirely by <code class="mono">COUNTIF()</code> against the Risk Register.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" id="video">
+  <div class="kicker"><span class="num">11</span><div class="rule"></div></div>
+  <h2 class="h">Explainer Video</h2>
+  <p class="lead-p">A 3&ndash;5 minute walkthrough covering the problem, the threats identified, the
+  proposed solution, and the live demonstration above.</p>
+  <div class="video-frame" style="margin-top:20px;">
+    <!-- Replace the placeholder below with:
+         <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" title="Explainer video" allowfullscreen></iframe>
+    -->
+    <div class="video-placeholder">
+      <div class="play">&#9654;</div>
+      <p style="margin:0; color:var(--muted);">Video not yet embedded</p>
+      <p class="video-note">swap this block for a YouTube (Unlisted) embed once recorded</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="application">
+  <div class="kicker"><span class="num">12</span><div class="rule"></div></div>
+  <h2 class="h">Real-Time Application</h2>
+  <div class="grid-3">
+    <div class="card"><span class="tag">Banking &amp; Finance</span><p>Prioritizing treatment of fraud and payment-system risks under regulatory mandates.</p></div>
+    <div class="card"><span class="tag">Healthcare</span><p>Treating risks to patient data systems to maintain compliance with data-protection regulations.</p></div>
+    <div class="card"><span class="tag">Cloud Computing</span><p>Shared-responsibility risk transfer negotiated between provider and enterprise.</p></div>
+    <div class="card"><span class="tag">Enterprise / SOC</span><p>Continuous risk triage that feeds directly into incident-response prioritization.</p></div>
+    <div class="card"><span class="tag">E-Commerce</span><p>Treating payment-gateway and customer-data risks to protect every transaction.</p></div>
+    <div class="card"><span class="tag">Common thread</span><p>In every domain, the same Excel-based matrix gives management one auditable language for cyber-risk decisions.</p></div>
+  </div>
+</section>
+
+<section class="block" id="sdg">
+  <div class="kicker"><span class="num">13</span><div class="rule"></div></div>
+  <h2 class="h">SDG Mapping &amp; Justification</h2>
+  <div class="sdg-hero">
+    <div class="sdg-badge"><span class="n">16</span><span class="l">PEACE&nbsp;&amp;&nbsp;JUSTICE</span></div>
+    <div class="sdg-title">
+      <h3>SDG 16 &mdash; Peace, Justice &amp; Strong Institutions</h3>
+      <p>Promotes accountable, transparent, and effective institutions at every level.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tbody>
+        <tr><td style="color:var(--text); font-weight:600; width:180px;">Link to SDG 16</td><td>Cyber risk governance is core to institutional accountability and public trust &mdash; the same accountability SDG 16 asks of every institution.</td></tr>
+        <tr><td style="color:var(--text); font-weight:600;">Connection to the problem</td><td>Unmanaged cyber risk undermines institutional integrity, enables fraud and data breaches, and erodes public trust in organizations and governments.</td></tr>
+        <tr><td style="color:var(--text); font-weight:600;">Justification</td><td>A structured risk-treatment framework supports responsible risk decisions and strengthens institutional accountability &mdash; directly advancing SDG 16.</td></tr>
+        <tr><td style="color:var(--text); font-weight:600;">Impact</td><td>Societal: greater public trust in digital institutions. Industrial: fewer breaches and regulatory penalties. Technological: wider adoption of standardized, auditable risk frameworks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="outcomes">
+  <div class="kicker"><span class="num">14</span><div class="rule"></div></div>
+  <h2 class="h">Key Learning Outcomes</h2>
+  <ul class="outcome-list">
+    <li><span class="ok">01</span><p>Learned to evaluate and prioritize enterprise cyber risks using a structured, weighted risk matrix.</p></li>
+    <li><span class="ok">02</span><p>Applied the four risk treatment strategies &mdash; Avoid, Mitigate, Transfer, Accept &mdash; to a real management scenario.</p></li>
+    <li><span class="ok">03</span><p>Gained hands-on experience building a practical, formula-driven Excel risk treatment dashboard.</p></li>
+  </ul>
+</section>
+
+<section class="block" id="conclusion">
+  <div class="kicker"><span class="num">15</span><div class="rule"></div></div>
+  <h2 class="h">Conclusion</h2>
+  <div class="callout">
+    <p>Effective risk treatment turns unmanaged cyber risk into informed, accountable management
+    decisions &mdash; protecting organizational assets while supporting SDG 16&rsquo;s call for
+    stronger institutions.</p>
+  </div>
+</section>
+
+<section class="block" id="references" style="border-bottom:none;">
+  <div class="kicker"><span class="num">16</span><div class="rule"></div></div>
+  <h2 class="h">References</h2>
+  <ul class="ref-list">
+    <li>NIST SP 800-30 Rev.1, <em>Guide for Conducting Risk Assessments</em>, National Institute of Standards and Technology.</li>
+    <li>ISO/IEC 27005:2022, <em>Information Security, Cybersecurity and Privacy Protection &mdash; Guidance on Managing Information Security Risks</em>.</li>
+    <li>ISO 31000:2018, <em>Risk Management &mdash; Guidelines</em>, International Organization for Standardization.</li>
+    <li>OWASP Risk Rating Methodology, The OWASP Foundation.</li>
+  </ul>
+</section>
+
+<footer class="page-foot">
+  Bijal Makwana &middot; PRN 23UF17783CS029 &middot; Cyber Security Essentials (CSCOR2PE301.1) &middot; V Semester &middot; AY 2026&ndash;27
+</footer>
+
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Populate mobile nav from side nav
+  document.getElementById('mobileList').innerHTML = document.getElementById('sideList').innerHTML;
+  const menuBtn = document.getElementById('menuBtn');
+  const closeBtn = document.getElementById('closeMenuBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  menuBtn.addEventListener('click', ()=> mobileNav.classList.add('open'));
+  closeBtn.addEventListener('click', ()=> mobileNav.classList.remove('open'));
+  mobileNav.querySelectorAll('a').forEach(a=> a.addEventListener('click', ()=> mobileNav.classList.remove('open')));
+
+  // Scrollspy
+  const sections = [...document.querySelectorAll('section[id]')];
+  const navLinks = [...document.querySelectorAll('.side-list a')];
+  const spy = () => {
+    let current = sections[0]?.id;
+    const y = window.scrollY + 140;
+    for(const s of sections){ if(s.offsetTop <= y) current = s.id; }
+    navLinks.forEach(a=> a.classList.toggle('active', a.getAttribute('href') === '#'+current));
+  };
+  document.addEventListener('scroll', spy, {passive:true});
+  spy();
+</script>
+</body>
+</html>
